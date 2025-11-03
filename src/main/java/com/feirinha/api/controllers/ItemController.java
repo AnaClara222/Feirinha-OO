@@ -53,7 +53,11 @@ public class ItemController {
     public ResponseEntity<Object> updateItem(@PathVariable("id") Long id, @RequestBody @Valid ItemDTO body) {
         Optional<ItemModel> item = itemService.updateItem(id, body);
         if (!item.isPresent()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Item not found");
+            if (itemService.getItemById(id).isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Item not found");
+            } else {
+                return ResponseEntity.status(HttpStatus.CONFLICT).body("An item with this name already exists");
+            }
         }
         return ResponseEntity.status(HttpStatus.OK).body(item.get());
     }
